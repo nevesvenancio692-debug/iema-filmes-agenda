@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IEMA Filmes & Agenda</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #121212; color: #fff; margin: 0; padding: 0; }
+    header { background: #1f1f1f; padding: 20px; text-align: center; }
+    h1 { margin: 0; }
+    main { display: flex; flex-wrap: wrap; justify-content: center; padding: 20px; gap: 20px; }
+    .card { background: #222; padding: 15px; border-radius: 10px; width: 250px; }
+    input, button { padding: 8px; margin: 5px 0; width: 100%; border-radius: 5px; border: none; }
+    button { background: #ff6600; color: #fff; cursor: pointer; }
+    button:hover { background: #e65c00; }
+    ul { list-style: none; padding: 0; }
+    li { background: #333; margin: 5px 0; padding: 5px 10px; border-radius: 5px; display: flex; justify-content: space-between; align-items: center; }
+    li button { width: auto; padding: 2px 5px; background: red; }
+  </style>
+  <!-- Firebase -->
+  <script type="module">
+    // Import Firebase
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-app.js";
+    import { getDatabase, ref, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-database.js";
+
+    // Configuração Firebase (substitua pelo seu código)
+    const firebaseConfig = {
+      apiKey: "AIzaSyDPJcMfa4DCipjm_FZ8ltQ1eImeNY1K84Y",
+      authDomain: "iema-filmes-agenda-104.firebaseapp.com",
+      projectId: "iema-filmes-agenda-104",
+      storageBucket: "iema-filmes-agenda-104.firebasestorage.app",
+      messagingSenderId: "699483624647",
+      appId: "1:699483624647:web:618873d0fa372e1e7a5ae2"
+    };
+
+    // Inicializar Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // Função adicionar filme
+    window.addMovie = () => {
+      const title = document.getElementById('movieTitle').value;
+      if(title.trim() === '') return alert('Digite o nome do filme!');
+      push(ref(db, 'movies'), { title });
+      document.getElementById('movieTitle').value = '';
+    }
+
+    // Função adicionar tarefa
+    window.addTask = () => {
+      const task = document.getElementById('taskName').value;
+      const date = document.getElementById('taskDate').value;
+      if(task.trim() === '' || date === '') return alert('Preencha todos os campos!');
+      push(ref(db, 'tasks'), { task, date });
+      document.getElementById('taskName').value = '';
+      document.getElementById('taskDate').value = '';
+    }
+
+    // Exibir filmes
+    const moviesList = document.getElementById('moviesList');
+    onValue(ref(db, 'movies'), snapshot => {
+      moviesList.innerHTML = '';
+      snapshot.forEach(child => {
+        const li = document.createElement('li');
+        li.textContent = child.val().title;
+        const del = document.createElement('button');
+        del.textContent = '❌';
+        del.onclick = () => remove(ref(db, 'movies/' + child.key));
+        li.appendChild(del);
+        moviesList.appendChild(li);
+      });
+    });
+
+    // Exibir tarefas
+    const tasksList = document.getElementById('tasksList');
+    onValue(ref(db, 'tasks'), snapshot => {
+      tasksList.innerHTML = '';
+      snapshot.forEach(child => {
+        const li = document.createElement('li');
+        li.textContent = `${child.val().task} - ${child.val().date}`;
+        const del = document.createElement('button');
+        del.textContent = '❌';
+        del.onclick = () => remove(ref(db, 'tasks/' + child.key));
+        li.appendChild(del);
+        tasksList.appendChild(li);
+      });
+    });
+  </script>
+</head>
+<body>
+  <header>
+    <h1>IEMA Filmes & Agenda</h1>
+  </header>
+  <main>
+    <!-- Filmes -->
+    <div class="card">
+      <h2>Filmes</h2>
+      <input type="text" id="movieTitle" placeholder="Nome do filme">
+      <button onclick="addMovie()">Adicionar Filme</button>
+      <ul id="moviesList"></ul>
+    </div>
+
+    <!-- Agenda -->
+    <div class="card">
+      <h2>Agenda</h2>
+      <input type="text" id="taskName" placeholder="Tarefa">
+      <input type="date" id="taskDate">
+      <button onclick="addTask()">Adicionar Tarefa</button>
+      <ul id="tasksList"></ul>
+    </div>
+  </main>
+</body>
+</html>
